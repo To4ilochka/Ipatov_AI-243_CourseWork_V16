@@ -277,6 +277,15 @@ public class WorkflowCoordinationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Звіт з ID " + reportId + " не знайдено"));
         verifyCoordinatorOwnsInitiative(coordinatorId, report.getApplication().getTask().getInitiative());
 
+        if (report.getStatus() == ReportStatus.VERIFIED) {
+            throw new DomainConflictException("REPORT_ALREADY_VERIFIED",
+                    "Підтверджений звіт уже пройшов фінальну верифікацію");
+        }
+        if (req.feedback() == null || req.feedback().trim().length() < 5) {
+            throw new DomainConflictException("FEEDBACK_REQUIRED",
+                    "Коментар перевірки звіту обов'язковий (щонайменше 5 символів)");
+        }
+
         Instant now = Instant.now();
         if (req.targetStatus() == ReportStatus.VERIFIED) {
             report.verify(req.feedback().trim(), now);

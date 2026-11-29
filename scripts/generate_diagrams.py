@@ -483,118 +483,163 @@ def draw_sequence():
     save_both(fig, "08_uml_sequence_apply")
 
 
-# 9. ER Diagram
-def draw_er_diagram():
-    fig, ax = new_canvas(12.2, 8.8, (0, 112), (0, 100))
+def er_table_box(ax, x, y, w, h, header: str, body_lines: list[str],
+                 fc="white", header_fc=C_BLUE_FILL, ec=C_INK,
+                 header_fs=14.4, body_fs=12.8, hdr_h=4.6):
+    outer = Rectangle((x, y), w, h, facecolor=fc, edgecolor=ec, linewidth=1.6, zorder=3)
+    ax.add_patch(outer)
+    hdr = Rectangle((x, y + h - hdr_h), w, hdr_h, facecolor=header_fc, edgecolor=ec, linewidth=1.3, zorder=3.2)
+    ax.add_patch(hdr)
+    ax.text(x + w / 2, y + h - hdr_h / 2, header, ha="center", va="center",
+            fontsize=header_fs, fontweight="bold", color=C_INK, zorder=4)
+    body_text = "\n".join(body_lines)
+    ax.text(x + 1.15, y + h - hdr_h - 1.1, body_text, ha="left", va="top",
+            fontsize=body_fs, color=C_INK, zorder=4, linespacing=1.24)
 
-    uml_class_box(ax, 5, 70, 28, 25, "users", [
+
+# 9. ER Diagram (крупні підписи >= 10–12 пт у масштабі А4, усі 9 таблиць V1 без жодних накладень)
+def draw_er_diagram():
+    # Повна площа фігури без зайвих полів subplots_adjust: ширина 8.8" -> на А4 (6.65") масштаб k=0.756
+    # header_fs=14.5 -> 11.0 пт bold на А4; body_fs=13.2 -> 10.0 пт на А4; кратності 13.4 -> 10.1 пт bold на А4
+    fig, ax = new_canvas(8.8, 11.4, (0, 108), (0, 150))
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
+
+    # Ліва колонка: x=8.0..50.0 (w=42.0); права колонка: x=60.0..102.0 (w=42.0); центр. канал: 50.0..60.0 (10 ед.)
+    # Ряд 1: users та initiatives (y=120.5..148.5, h=28.0)
+    er_table_box(ax, 8.0, 120.5, 42.0, 28.0, "users", [
         "PK id : BIGSERIAL",
         "UQ email : VARCHAR(120)",
         "password_hash : VARCHAR(255)",
         "full_name : VARCHAR(120)",
         "role : VARCHAR(24)",
-        "city, phone, telegram_handle",
-        "active : BOOLEAN, created_at"
-    ], header_fc=C_BLUE_FILL)
+        "city, phone, telegram",
+        "active : BOOL, created_at"
+    ], header_fc=C_BLUE_FILL, header_fs=14.5, body_fs=13.0)
 
-    uml_class_box(ax, 42, 70, 28, 25, "initiatives", [
+    er_table_box(ax, 60.0, 120.5, 42.0, 28.0, "initiatives", [
         "PK id : BIGSERIAL",
-        "FK coordinator_id -> users.id",
+        "FK coordinator_id → users.id",
         "title : VARCHAR(160)",
-        "category : VARCHAR(60)",
-        "location_city : VARCHAR(80)",
-        "status : DRAFT|ACTIVE|...",
+        "category, location_city",
+        "summary : VARCHAR(1500)",
+        "status : VARCHAR(24)",
         "starts_on, ends_on, version"
-    ], header_fc=C_AMBER_FILL)
+    ], header_fc=C_AMBER_FILL, header_fs=14.5, body_fs=13.0)
 
-    uml_class_box(ax, 79, 70, 28, 25, "tasks", [
+    # Ряд 2: volunteer_skills (y=90.5..112.5, h=22.0) та tasks (y=84.5..112.5, h=28.0)
+    er_table_box(ax, 8.0, 90.5, 42.0, 22.0, "volunteer_skills", [
         "PK id : BIGSERIAL",
-        "FK initiative_id -> initiatives.id",
-        "title, description, location_text",
-        "work_format : ONSITE|REMOTE|...",
-        "urgency : NORMAL|HIGH|CRITICAL",
-        "max_volunteers, approved_count",
-        "deadline_at, status, version"
-    ], header_fc=C_PRIMARY_FILL)
-
-    uml_class_box(ax, 5, 36, 28, 22, "volunteer_skills", [
-        "PK id : BIGSERIAL",
-        "FK volunteer_id -> users.id",
-        "FK skill_id -> skills.id",
-        "proficiency_level : SMALLINT(1..3)",
+        "FK volunteer_id → users.id",
+        "FK skill_id → skills.id",
+        "proficiency_level : 1..3",
         "UQ (volunteer_id, skill_id)"
-    ], header_fc=C_SLATE_FILL)
+    ], header_fc=C_SLATE_FILL, header_fs=14.5, body_fs=13.0)
 
-    uml_class_box(ax, 42, 36, 28, 22, "skills (довідник)", [
+    er_table_box(ax, 60.0, 84.5, 42.0, 28.0, "tasks", [
+        "PK id : BIGSERIAL",
+        "FK initiative_id → initiatives",
+        "title, description, location",
+        "work_format, urgency",
+        "max_volunteers, approved",
+        "estimated_hours : NUM(5,1)",
+        "deadline_at, status, version"
+    ], header_fc=C_PRIMARY_FILL, header_fs=14.5, body_fs=13.0)
+
+    # Ряд 3: skills (y=57.0..76.0, h=19.0) та task_required_skills (y=54.0..76.0, h=22.0)
+    er_table_box(ax, 8.0, 57.0, 42.0, 19.0, "skills (довідник)", [
         "PK id : BIGSERIAL",
         "UQ code : VARCHAR(48)",
         "UQ title : VARCHAR(100)",
         "category : VARCHAR(60)"
-    ], header_fc="#EDE9FE")
+    ], header_fc="#EDE9FE", header_fs=14.5, body_fs=13.0)
 
-    uml_class_box(ax, 79, 36, 28, 22, "task_required_skills", [
+    er_table_box(ax, 60.0, 54.0, 42.0, 22.0, "task_required_skills", [
         "PK id : BIGSERIAL",
-        "FK task_id -> tasks.id",
-        "FK skill_id -> skills.id",
-        "min_level : SMALLINT(1..3)",
-        "mandatory : BOOL, weight : 1..5"
-    ], header_fc=C_SLATE_FILL)
+        "FK task_id → tasks.id",
+        "FK skill_id → skills.id",
+        "min_level : 1..3, weight : 1..5",
+        "mandatory : BOOL, UQ(t, s)"
+    ], header_fc=C_SLATE_FILL, header_fs=14.5, body_fs=13.0)
 
-    uml_class_box(ax, 20, 4, 32, 23, "applications", [
+    # Ряд 4: applications та execution_reports (y=17.5..45.5, h=28.0)
+    er_table_box(ax, 8.0, 17.5, 42.0, 28.0, "applications", [
         "PK id : BIGSERIAL",
-        "FK task_id -> tasks.id",
-        "FK volunteer_id -> users.id",
-        "FK decided_by -> users.id",
+        "FK task_id → tasks.id",
+        "FK volunteer_id → users.id",
+        "FK decided_by → users.id",
         "motivation, match_score(5,2)",
-        "status : PENDING|APPROVED|...",
-        "Partial UQ (task_id, volunteer_id)"
-    ], header_fc=C_PRIMARY_FILL)
+        "status : VARCHAR(24), version",
+        "Partial UQ (task, volunteer)"
+    ], header_fc=C_PRIMARY_FILL, header_fs=14.5, body_fs=13.0)
 
-    uml_class_box(ax, 64, 4, 34, 23, "execution_reports", [
+    er_table_box(ax, 60.0, 17.5, 42.0, 28.0, "execution_reports", [
         "PK id : BIGSERIAL",
-        "UQ FK application_id -> applications.id",
-        "FK author_id -> users.id",
+        "UQ FK application_id → app",
+        "FK author_id → users.id",
         "summary : VARCHAR(2000)",
         "hours_spent : NUMERIC(5,1)",
-        "status : SUBMITTED|VERIFIED|...",
-        "coordinator_feedback, verified_at"
-    ], header_fc=C_BLUE_FILL)
+        "status : VARCHAR(24), version",
+        "feedback, verified_at"
+    ], header_fc=C_BLUE_FILL, header_fs=14.5, body_fs=13.0)
 
-    ortho_line(ax, [(33, 83), (42, 83)])
-    ax.text(34.3, 84.6, "1", fontsize=8.2, fontweight="bold")
-    ax.text(38.5, 84.6, "0..*", fontsize=8.2, fontweight="bold")
+    # Ряд 5: audit_events (y=1.0..13.0, h=12.0, ширина 94.0)
+    er_table_box(ax, 8.0, 1.0, 94.0, 12.0, "audit_events (журнал подій аудиту)", [
+        "PK id : BIGSERIAL  |  FK actor_id → users.id (SET NULL)  |  entity_type, entity_id",
+        "action : VARCHAR(60)  |  details : VARCHAR(600)  |  occurred_at : TIMESTAMPTZ"
+    ], header_fc=C_SLATE_FILL, header_fs=14.2, body_fs=12.6, hdr_h=4.4)
 
-    ortho_line(ax, [(70, 83), (79, 83)])
-    ax.text(71.3, 84.6, "1", fontsize=8.2, fontweight="bold")
-    ax.text(75.5, 84.6, "0..*", fontsize=8.2, fontweight="bold")
+    card_kw = dict(fontsize=13.2, fontweight="bold", color=C_INK, zorder=6,
+                   bbox=dict(boxstyle="round,pad=0.10", facecolor="white", edgecolor="none", alpha=0.96))
 
-    ortho_line(ax, [(19, 70), (19, 58)])
-    ax.text(20.4, 67.6, "1", fontsize=8.2, fontweight="bold")
-    ax.text(20.4, 59.6, "0..*", fontsize=8.2, fontweight="bold")
+    # 1. users (1) -- (0..*) initiatives
+    ortho_line(ax, [(50.0, 134.5), (60.0, 134.5)], lw=1.7)
+    ax.text(51.1, 137.2, "1", ha="left", va="center", **card_kw)
+    ax.text(59.0, 131.8, "0..*", ha="right", va="center", **card_kw)
 
-    ortho_line(ax, [(42, 47), (33, 47)])
-    ax.text(39.8, 48.5, "1", fontsize=8.2, fontweight="bold")
-    ax.text(34.2, 48.5, "0..*", fontsize=8.2, fontweight="bold")
+    # 2. users (1) -- (0..*) volunteer_skills (проміжок 8.0 ед.: 112.5..120.5)
+    ortho_line(ax, [(29.0, 120.5), (29.0, 112.5)], lw=1.7)
+    ax.text(30.6, 118.4, "1", ha="left", va="center", **card_kw)
+    ax.text(30.6, 114.6, "0..*", ha="left", va="center", **card_kw)
 
-    ortho_line(ax, [(70, 47), (79, 47)])
-    ax.text(71.3, 48.5, "1", fontsize=8.2, fontweight="bold")
-    ax.text(75.5, 48.5, "0..*", fontsize=8.2, fontweight="bold")
+    # 3. initiatives (1) -- (0..*) tasks (проміжок 8.0 ед.: 112.5..120.5)
+    ortho_line(ax, [(81.0, 120.5), (81.0, 112.5)], lw=1.7)
+    ax.text(82.6, 118.4, "1", ha="left", va="center", **card_kw)
+    ax.text(82.6, 114.6, "0..*", ha="left", va="center", **card_kw)
 
-    ortho_line(ax, [(93, 70), (93, 58)])
-    ax.text(94.4, 67.6, "1", fontsize=8.2, fontweight="bold")
-    ax.text(94.4, 59.6, "0..*", fontsize=8.2, fontweight="bold")
+    # 4. skills (1) -- (0..*) volunteer_skills (проміжок 14.5 ед.: 76.0..90.5)
+    ortho_line(ax, [(29.0, 76.0), (29.0, 90.5)], lw=1.7)
+    ax.text(30.6, 78.6, "1", ha="left", va="center", **card_kw)
+    ax.text(30.6, 87.8, "0..*", ha="left", va="center", **card_kw)
 
-    ortho_line(ax, [(5, 75), (2.0, 75), (2.0, 16), (20, 16)], color=C_PRIMARY)
-    ax.text(3.2, 76.6, "1", fontsize=8.1, fontweight="bold")
-    ax.text(16.2, 17.6, "0..*", fontsize=8.1, fontweight="bold")
+    # 5. skills (1) -- (0..*) task_required_skills
+    ortho_line(ax, [(50.0, 66.0), (60.0, 66.0)], lw=1.7)
+    ax.text(51.1, 68.7, "1", ha="left", va="center", **card_kw)
+    ax.text(59.0, 63.3, "0..*", ha="right", va="center", **card_kw)
 
-    ortho_line(ax, [(107, 75), (109.8, 75), (109.8, 31), (36, 31), (36, 27)], color=C_PRIMARY)
-    ax.text(107.6, 76.6, "1", fontsize=8.1, fontweight="bold")
-    ax.text(37.4, 28.2, "0..*", fontsize=8.1, fontweight="bold")
+    # 6. tasks (1) -- (0..*) task_required_skills (проміжок 8.5 ед.: 76.0..84.5)
+    ortho_line(ax, [(81.0, 84.5), (81.0, 76.0)], lw=1.7)
+    ax.text(82.6, 82.4, "1", ha="left", va="center", **card_kw)
+    ax.text(82.6, 78.1, "0..*", ha="left", va="center", **card_kw)
 
-    ortho_line(ax, [(52, 15.5), (64, 15.5)], color=C_BLUE)
-    ax.text(53.5, 17.2, "1", fontsize=8.2, fontweight="bold")
-    ax.text(60.0, 17.2, "0..1", fontsize=8.2, fontweight="bold")
+    # 7. users (1) -- (0..*) applications (лівий внутрішній коридор x=4.8)
+    ortho_line(ax, [(8.0, 134.0), (4.8, 134.0), (4.8, 31.5), (8.0, 31.5)], color=C_PRIMARY, lw=1.8)
+    ax.text(6.0, 136.8, "1", ha="center", va="center", **card_kw)
+    ax.text(4.2, 35.2, "0..*", ha="center", va="center", **card_kw)
+
+    # 8. users (1) -- (0..*) audit_events (лівий зовнішній коридор x=1.6)
+    ortho_line(ax, [(8.0, 126.0), (1.6, 126.0), (1.6, 6.8), (8.0, 6.8)], color=C_MUTED, lw=1.5, ls="--")
+    ax.text(2.8, 128.8, "1", ha="center", va="center", **card_kw)
+    ax.text(4.3, 9.8, "0..*", ha="center", va="center", **card_kw)
+
+    # 9. tasks (1) -- (0..*) applications (правий коридор x=105.6 -> горизонтальний канал y=49.8 -> верх applications)
+    ortho_line(ax, [(102.0, 98.0), (105.6, 98.0), (105.6, 49.8), (29.0, 49.8), (29.0, 45.5)], color=C_PRIMARY, lw=1.8)
+    ax.text(104.2, 101.0, "1", ha="center", va="center", **card_kw)
+    ax.text(30.6, 47.6, "0..*", ha="left", va="center", **card_kw)
+
+    # 10. applications (1) -- (0..1) execution_reports
+    ortho_line(ax, [(50.0, 31.5), (60.0, 31.5)], color=C_BLUE, lw=1.8)
+    ax.text(51.1, 34.2, "1", ha="left", va="center", **card_kw)
+    ax.text(59.0, 28.8, "0..1", ha="right", va="center", **card_kw)
 
     save_both(fig, "09_er_diagram")
 
@@ -743,57 +788,127 @@ def draw_uml_dto_classes():
     save_both(fig, "11_uml_dto_classes")
 
 
-# 12 & 13. Real Benchmark Charts
+# 12 & 12b & 13. Real Benchmark Charts (з роздільним профілюванням рекомендацій та Argon2id)
 def draw_benchmark_charts():
     if not BENCH_JSON.exists():
         return
     data = json.loads(BENCH_JSON.read_text(encoding="utf-8"))
-    runs = data["load_testing"]["runs"]
+    iso = data["load_testing"].get("isolated_profiles", {})
+    single = data["load_testing"].get("single_thread_breakdown", {})
     scales = data["volume_testing"]["scales"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.9), dpi=240)
+    rec_sess = iso["recommendations_session_only"]
+    pub_cat = iso["public_catalog_only"]
+    rec_basic = iso["recommendations_basic_only"]
+    auth_only = iso["auth_argon2_only"]
+
+    vus = [f"{r['virtual_users']} VU" for r in rec_sess]
+    x = list(range(len(vus)))
+
+    # 12. Головний графік роздільного навантаження: p95 (ліворуч) та RPS (праворуч) для 5..50 VU
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 5.1), dpi=240)
     fig.patch.set_facecolor("white")
 
-    vus = [str(r["virtual_users"]) for r in runs]
-    x = list(range(len(vus)))
-    w = 0.25
+    w = 0.19
+    b1 = ax1.bar([i - 1.5 * w for i in x], [r["p95_ms"] for r in rec_sess], width=w,
+                 label="Рекомендації (сесія)", color="#0F766E")
+    b2 = ax1.bar([i - 0.5 * w for i in x], [r["p95_ms"] for r in pub_cat], width=w,
+                 label="Публічний каталог", color="#2563EB")
+    b3 = ax1.bar([i + 0.5 * w for i in x], [r["p95_ms"] for r in rec_basic], width=w,
+                 label="Рекомендації + Basic Auth", color="#D97706")
+    b4 = ax1.bar([i + 1.5 * w for i in x], [r["p95_ms"] for r in auth_only], width=w,
+                 label="Автентифікація Argon2id", color="#DC2626")
 
-    ax1.bar([i - w for i in x], [r["p50_ms"] for r in runs], width=w, label="Медіана p50, мс", color="#0F766E")
-    b2 = ax1.bar(x, [r["p95_ms"] for r in runs], width=w, label="Перцентиль p95, мс", color="#2563EB")
-    ax1.bar([i + w for i in x], [r["p99_ms"] for r in runs], width=w, label="Перцентиль p99, мс", color="#D97706")
+    ax1.axhline(800, color="#64748B", ls="--", lw=1.2)
+    ax1.text(0.05, 825, "Поріг NFR-PERF-01 (800 мс)", fontsize=8.5, color="#475569", fontweight="bold")
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels([f"{v} VU" for v in vus])
-    ax1.set_ylabel("Час відповіді сервера, мс")
-    ax1.set_xlabel("Кількість одночасних віртуальних користувачів")
-    ax1.set_title("Затримки відповіді (p50 / p95 / p99)", pad=44, fontsize=10.5, fontweight="bold")
+    ax1.set_xticklabels(vus, fontsize=9.8)
+    ax1.set_ylabel("Затримка p95, мс", fontsize=10.0)
+    ax1.set_xlabel("Одночасні віртуальні користувачі", fontsize=9.8)
+    ax1.set_title("Затримка p95 за ізольованими профілями", pad=48, fontsize=11.0, fontweight="bold")
     ax1.grid(axis="y", linestyle="--", alpha=0.45)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=3, frameon=False, fontsize=8.3)
-    ax1.bar_label(b2, fmt="%.1f", padding=2, fontsize=7.8)
-    ax1.set_ylim(0, max(r["p99_ms"] for r in runs) * 1.15)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=2, frameon=False, fontsize=8.6)
+    ax1.bar_label(b1, fmt="%.0f", padding=2, fontsize=8.0, color="#0F766E", fontweight="bold")
+    ax1.bar_label(b4, fmt="%.0f", padding=2, fontsize=8.0, color="#B91C1C", fontweight="bold")
+    ax1.set_ylim(0, max(r["p95_ms"] for r in auth_only) * 1.18)
 
-    rps_vals = [r["rps"] for r in runs]
-    mem_vals = [r["jvm_memory_mb"] for r in runs]
-    l1 = ax2.plot(x, rps_vals, marker="o", lw=2.2, color="#0F766E", label="Пропускна здатність, запитів/с")
+    ax2.plot(x, [r["rps"] for r in rec_sess], marker="o", lw=2.3, color="#0F766E", label="Рекомендації (сесія)")
+    ax2.plot(x, [r["rps"] for r in pub_cat], marker="s", lw=2.1, color="#2563EB", label="Публічний каталог")
+    ax2.plot(x, [r["rps"] for r in rec_basic], marker="^", lw=2.0, ls="--", color="#D97706", label="Рекомендації + Basic Auth")
+    ax2.plot(x, [r["rps"] for r in auth_only], marker="D", lw=2.0, ls=":", color="#DC2626", label="Автентифікація Argon2id")
+
+    for i, val in enumerate([r["rps"] for r in rec_sess]):
+        ax2.annotate(f"{val:.0f}", (i, val), textcoords="offset points", xytext=(0, 7),
+                     ha="center", fontsize=8.5, fontweight="bold", color="#0F766E")
+    ax2.annotate(f"{auth_only[-1]['rps']:.1f}", (x[-1], auth_only[-1]["rps"]),
+                 textcoords="offset points", xytext=(-10, 8), ha="center", fontsize=8.5, fontweight="bold", color="#B91C1C")
+
     ax2.set_xticks(x)
-    ax2.set_xticklabels([f"{v} VU" for v in vus])
-    ax2.set_ylabel("Пропускна здатність, запитів/с", color="#0F766E")
-    ax2.set_xlabel("Кількість одночасних віртуальних користувачів")
+    ax2.set_xticklabels(vus, fontsize=9.8)
+    ax2.set_ylabel("Пропускна здатність, запитів/с", fontsize=10.0)
+    ax2.set_xlabel("Одночасні віртуальні користувачі", fontsize=9.8)
+    ax2.set_title("Пропускна здатність (RPS) за профілями", pad=48, fontsize=11.0, fontweight="bold")
     ax2.grid(axis="y", linestyle="--", alpha=0.45)
-    ax2.set_ylim(0, max(rps_vals) * 1.25)
-
-    ax2_r = ax2.twinx()
-    l2 = ax2_r.plot(x, mem_vals, marker="s", lw=1.9, ls="--", color="#7C3AED", label="Пам'ять JVM Heap, МБ")
-    ax2_r.set_ylabel("Використання пам'яті JVM, МБ", color="#7C3AED")
-    ax2_r.set_ylim(0, max(mem_vals + [100.0]) * 1.30)
-
-    ax2.set_title("Пропускна здатність та телеметрія JVM", pad=44, fontsize=10.5, fontweight="bold")
-    lines = l1 + l2
-    labels = [ln.get_label() for ln in lines]
-    ax2.legend(lines, labels, loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=False, fontsize=8.3)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=2, frameon=False, fontsize=8.6)
+    ax2.set_ylim(0, max(r["rps"] for r in rec_sess) * 1.18)
 
     fig.tight_layout()
     save_both(fig, "12_load_test_chart")
+
+    # 12b. Декомпозиція внеску рекомендацій та Argon2id (50 VU: затримка p95 та ресурси JVM/CPU)
+    fig_d, (d1, d2) = plt.subplots(1, 2, figsize=(11.2, 4.7), dpi=240)
+    fig_d.patch.set_facecolor("white")
+
+    labels_50 = [
+        "Рекомендації\n(сесія)",
+        "Публічний\nкаталог",
+        "Рекомендації\n+ Basic Auth",
+        "Автентифікація\nArgon2id (login)"
+    ]
+    p50_50 = [rec_sess[-1]["p50_ms"], pub_cat[-1]["p50_ms"], rec_basic[-1]["p50_ms"], auth_only[-1]["p50_ms"]]
+    p95_50 = [rec_sess[-1]["p95_ms"], pub_cat[-1]["p95_ms"], rec_basic[-1]["p95_ms"], auth_only[-1]["p95_ms"]]
+    y_pos = list(range(len(labels_50)))
+    h = 0.34
+
+    hb1 = d1.barh([i - h / 2 for i in y_pos], p50_50, height=h, label="Медіана p50, мс", color="#0F766E")
+    hb2 = d1.barh([i + h / 2 for i in y_pos], p95_50, height=h, label="Перцентиль p95, мс", color="#2563EB")
+    d1.set_yticks(y_pos)
+    d1.set_yticklabels(labels_50, fontsize=9.3)
+    d1.invert_yaxis()
+    d1.set_xlabel("Час відповіді сервера при 50 VU, мс", fontsize=9.8)
+    d1.set_title("Порівняння p50 і p95 при піковому навантаженні 50 VU", pad=38, fontsize=10.6, fontweight="bold")
+    d1.grid(axis="x", linestyle="--", alpha=0.45)
+    d1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=2, frameon=False, fontsize=8.8)
+    d1.bar_label(hb1, fmt="%.1f", padding=3, fontsize=8.4)
+    d1.bar_label(hb2, fmt="%.1f", padding=3, fontsize=8.4, fontweight="bold")
+    d1.set_xlim(0, max(p95_50) * 1.22)
+
+    mem_50 = [rec_sess[-1]["jvm_memory_mb"], pub_cat[-1]["jvm_memory_mb"], rec_basic[-1]["jvm_memory_mb"], auth_only[-1]["jvm_memory_mb"]]
+    cpu_50 = [rec_sess[-1]["process_cpu_pct"], pub_cat[-1]["process_cpu_pct"], rec_basic[-1]["process_cpu_pct"], auth_only[-1]["process_cpu_pct"]]
+    x_r = list(range(len(labels_50)))
+    wr = 0.36
+    bm = d2.bar([i - wr / 2 for i in x_r], mem_50, width=wr, label="Пікова пам'ять JVM Heap, МБ", color="#7C3AED")
+    d2.set_xticks(x_r)
+    d2.set_xticklabels(labels_50, fontsize=8.8)
+    d2.set_ylabel("Пам'ять JVM Heap, МБ", color="#7C3AED", fontsize=9.6)
+    d2.grid(axis="y", linestyle="--", alpha=0.45)
+    d2.bar_label(bm, fmt="%.0f", padding=2, fontsize=8.2, color="#5B21B6", fontweight="bold")
+    d2.set_ylim(0, max(mem_50) * 1.20)
+
+    d2_r = d2.twinx()
+    bc = d2_r.bar([i + wr / 2 for i in x_r], cpu_50, width=wr, label="Завантаження ЦП процесу, %", color="#D97706", alpha=0.88)
+    d2_r.set_ylabel("Завантаження ЦП, %", color="#B45309", fontsize=9.6)
+    d2_r.bar_label(bc, fmt="%.1f%%", padding=2, fontsize=8.0, color="#92400E")
+    d2_r.set_ylim(0, 108)
+
+    d2.set_title("Споживання ресурсів JVM і ЦП при 50 VU", pad=38, fontsize=10.6, fontweight="bold")
+    h1, l1 = d2.get_legend_handles_labels()
+    h2, l2 = d2_r.get_legend_handles_labels()
+    d2.legend(h1 + h2, l1 + l2, loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=2, frameon=False, fontsize=8.4)
+
+    fig_d.tight_layout()
+    save_both(fig_d, "12b_load_decomposition_chart")
 
     fig2, axv = plt.subplots(figsize=(8.6, 4.8), dpi=240)
     fig2.patch.set_facecolor("white")

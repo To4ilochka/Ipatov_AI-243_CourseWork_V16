@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoluntHub — Презентація до захисту курсової роботи (Іпатов Б. С., АІ-243)</title>
+<style>
+  :root {
+    --ink: #0F172A;
+    --muted: #475569;
+    --primary: #0F766E;
+    --primary-bg: #F0FDFA;
+    --blue: #1D4ED8;
+    --blue-bg: #EFF6FF;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --border: #CBD5E1;
+    --surface: #F8FAFC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+    background: #1E293B;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .controls {
+    position: fixed; bottom: 16px; right: 20px; z-index: 999;
+    display: flex; gap: 8px; align-items: center;
+    background: rgba(15, 23, 42, 0.88); color: #FFF;
+    padding: 8px 14px; border-radius: 999px; font-size: 13px;
+  }
+  .controls button {
+    background: var(--primary); color: #FFF; border: none;
+    padding: 5px 12px; border-radius: 6px; cursor: pointer; font-weight: 600;
+  }
+  .controls button:hover { background: #115E59; }
+  .slide {
+    width: 1280px; height: 720px;
+    background: #FFFFFF;
+    margin: 24px auto;
+    padding: 36px 48px 30px 48px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .slide-header {
+    border-bottom: 2.5px solid var(--primary);
+    padding-bottom: 10px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .slide-header h2 { font-size: 27px; color: var(--ink); font-weight: 700; }
+  .slide-tag {
+    font-size: 13px; font-weight: 700; color: var(--primary);
+    background: var(--primary-bg); border: 1px solid #99F6E4;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .slide-body { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .slide-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted);
+    border-top: 1px solid #E2E8F0; padding-top: 8px; margin-top: 10px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; height: 100%; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-60-40 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; height: 100%; }
+  .grid-45-55 { display: grid; grid-template-columns: 0.9fr 1.15fr; gap: 22px; height: 100%; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .card.teal { background: var(--primary-bg); border-color: #5EEAD4; }
+  .card.blue { background: var(--blue-bg); border-color: #93C5FD; }
+  .card.amber { background: var(--amber-bg); border-color: #FCD34D; }
+  .card.red { background: var(--danger-bg); border-color: #FCA5A5; }
+  .card h3 { font-size: 17px; margin-bottom: 8px; color: var(--ink); }
+  .card p, .card li { font-size: 14.5px; color: #1E293B; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+  th { background: #F1F5F9; font-weight: 700; color: var(--ink); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 4px solid var(--primary); border-radius: 8px; padding: 12px 14px;
+  }
+  .kpi .val { font-size: 26px; font-weight: 800; color: var(--primary); }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .formula-box {
+    background: #F8FAFC; border-left: 5px solid var(--primary);
+    padding: 12px 16px; border-radius: 6px; font-family: "Cambria Math", Georgia, serif;
+    font-size: 19px; font-weight: 600; color: var(--ink);
+  }
+  .img-wrap {
+    display: flex; align-items: center; justify-content: center;
+    background: #FFF; border: 1px solid #E2E8F0; border-radius: 8px;
+    padding: 6px; overflow: hidden; height: 100%;
+  }
+  .img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .title-slide {
+    background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
+    color: #FFFFFF; justify-content: space-between;
+  }
+  .title-slide .uni { font-size: 15px; opacity: 0.88; letter-spacing: 0.4px; }
+  .title-slide h1 { font-size: 40px; line-height: 1.18; margin: 14px 0; font-weight: 800; }
+  .title-slide .subtitle { font-size: 21px; color: #99F6E4; font-weight: 600; }
+  .title-slide .meta {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 16px 20px; font-size: 15px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 12px; font-weight: 700;
+  }
+  .badge.ok { background: #DCFCE7; color: #166534; }
+  .badge.warn { background: #FEF3C7; color: #92400E; }
+  .badge.err { background: #FEE2E2; color: #991B1B; }
+  .presentation-mode .slide { display: none; margin: 0 auto; }
+  .presentation-mode .slide.active { display: flex; }
+  @media print {
+    body { background: #FFFFFF; }
+    .controls { display: none !important; }
+    .slide {
+      display: flex !important; margin: 0 !important;
+      box-shadow: none !important; page-break-after: always; break-after: page;
+    }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button onclick="prevSlide()">← Назад</button>
+  <span id="counter">1 / 12</span>
+  <button onclick="nextSlide()">Далі →</button>
+  <button onclick="toggleMode()">Режим показу</button>
+</div>
+
+<!-- СЛАЙД 1: Титульний -->
+<section class="slide title-slide active">
+  <div class="uni">
+    Міністерство освіти і науки України • Національний університет «Одеська політехніка» • Кафедра інформаційних систем
+  </div>
+  <div>
+    <div class="subtitle">Курсова робота з дисципліни «Веб-технології та веб-дизайн» • Варіант 16</div>
+    <h1>VoluntHub: Платформа волонтерських ініціатив із підбором завдань за навичками</h1>
+    <p style="font-size:17px; opacity:0.9; max-width:960px;">
+      Серверна вебсистема координації волонтерської участі з пояснюваним багатокритеріальним скорингом,
+      транзакційним контролем квот місць, захистом контактів та верифікацією підсумкових звітів
+    </p>
+  </div>
+  <div class="meta">
+    <div>
+      <strong>Виконав:</strong> здобувач групи АІ-243 Іпатов Богдан Сергійович<br>
+      <strong>Спеціальність / ОП:</strong> 122 «Комп’ютерні науки» / «Комп’ютерні науки»
+    </div>
+    <div>
+      <strong>Керівник:</strong> Червоненко Петро Петрович<br>
+      <strong>Репозиторій:</strong> github.com/To4ilochka/Ipatov_AI-243_CourseWork_V16 • Одеса — 2026
+    </div>
+  </div>
+</section>
+
+<!-- СЛАЙД 2: Проблема, аналоги та мета -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>1. Проблема предметної області, аналоги та мета роботи</h2>
+    <span class="slide-tag">00:30 – 01:30</span>
+  </div>
+  <div class="slide-body">
+    <div class="card teal">
+      <h3>Мета розроблення</h3>
+      <p>Підвищити результативність залучення волонтерів до громадських, освітніх та екологічних ініціатив завдяки вебсистемі каталогізації завдань, прозорого підбору за навичками S(v, t), атомарного погодження заявок і верифікації підсумкових звітів.</p>
+    </div>
+    <div class="grid-2" style="height:auto; flex:1;">
+      <div class="card">
+        <h3>Проблеми чинного процесу та прогалини аналогів</h3>
+        <table>
+          <thead><tr><th>Платформа</th><th>Сильна сторона</th><th>Обмеження</th></tr></thead>
+          <tbody>
+            <tr><td><strong>УВС</strong></td><td>Локальні можливості в Україні</td><td>Немає прозорого числового скорингу за рівнями навичок і квот</td></tr>
+            <tr><td><strong>VolunteerMatch</strong></td><td>Розвинений каталог і фільтри</td><td>Немає верифікації звітів координатором із контролем годин</td></tr>
+            <tr><td><strong>СпівДія</strong></td><td>Масштабна гуманітарна мережа</td><td>Відсутній пояснюваний підбір завдань із песимістичним блокуванням місць</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card blue">
+        <h3>Ролі та функціональні межі VoluntHub</h3>
+        <ul>
+          <li><strong>Гість:</strong> пошук, багатокритеріальна фільтрація, пагінація, порожні стани; без доступу до приватних контактів.</li>
+          <li><strong>Волонтер:</strong> профіль навичок (рівні 1–3), персональні рекомендації з поясненням, подання/скасування заявок, звітування.</li>
+          <li><strong>Координатор:</strong> власні ініціативи й завдання, атомарне погодження/відхилення заявок, авторизовані контакти, перевірка звітів.</li>
+          <li><strong>Поза межами роботи:</strong> платіжні шлюзи/пожертви, реальні чутливі локації, зовнішні масові розсилки (усі дані синтетичні).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 2 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 3: Вимоги та власний внесок -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>2. Ключові вимоги (FR / NFR) та погоджене ускладнення</h2>
+    <span class="slide-tag">01:30 – 02:30</span>
+  </div>
+  <div class="slide-body">
+    <div class="formula-box">
+      S(v, t) = 100 · (0,70 · C<sub>skill</sub>(v, t) + 0,20 · C<sub>loc</sub>(v, t) + 0,10 · C<sub>urg</sub>(t)) · P<sub>mand</sub>(v, t), &nbsp; P<sub>mand</sub> ∈ {0,35; 1,00}
+    </div>
+    <div class="grid-2" style="flex:1;">
+      <div class="card">
+        <h3>Погоджене алгоритмічне ускладнення</h3>
+        <ul>
+          <li><strong>Зважене покриття навичок C<sub>skill</sub>:</strong> враховує рівень володіння 1..3 відносно мінімального рівня та вагу 1..5 (повний і частковий збіг).</li>
+          <li><strong>Штраф обов’язкової навички P<sub>mand</sub> = 0,35:</strong> завдання без критичної компетентності не зникає, але опускається вниз із явним попередженням.</li>
+          <li><strong>Пояснюваність:</strong> кожна картка містить <code>RecommendationExplanationDto</code> — розклад балів за навичками, локацією (ONSITE/HYBRID/REMOTE) та терміновістю.</li>
+          <li><strong>Складність:</strong> O(m + a + n·k + n·log n) за часом і O(m + a + n) за пам’яттю.</li>
+        </ul>
+      </div>
+      <div class="card amber">
+        <h3>Власний внесок і гарантії цілісності</h3>
+        <ul>
+          <li><strong>Конкурентний захист квот:</strong> транзакція <code>READ_COMMITTED</code> + <code>SELECT ... FOR UPDATE</code> + <code>@Version</code> + частковий унікальний індекс <code>ux_applications_active_volunteer_task</code>.</li>
+          <li><strong>Політика контактів (<code>ContactVisibilityPolicy</code>):</strong> телефон, e-mail і Telegram закриті в API/UI для гостей, чужих волонтерів і чужих координаторів (401/403).</li>
+          <li><strong>Безпека:</strong> Argon2id (19 456 КіБ, 2 проходи), паролі NIST SP 800-63B-4 ≥ 15 символів, CSRF-маркери, помилки RFC 9457 Problem Details.</li>
+          <li><strong>Розмежування внеску:</strong> власна бізнес-логіка, міграція SQL, шаблони UI, тести й скрипти замірів — 45 Java-файлів (3 729 непорожніх рядків).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 3 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 4: Архітектура та технологічний стек -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>3. Архітектура вебсистеми (C4) і технологічний стек</h2>
+    <span class="slide-tag">02:30 – 03:15</span>
+  </div>
+  <div class="slide-body">
+    <div class="grid-60-40">
+      <div class="img-wrap">
+        <img src="../diagrams/05_c4_container.png" alt="Контейнерна діаграма C4 вебсистеми VoluntHub">
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card teal">
+          <h3>Модульний серверний моноліт + REST API</h3>
+          <ul>
+            <li><strong>Backend:</strong> Java 21 LTS, Spring Boot 3.4.3, Spring Security 6, Spring Data JPA / Hibernate 6.</li>
+            <li><strong>Frontend:</strong> Thymeleaf 3.1, семантичний HTML5, адаптивний CSS Grid (360 / 768 / 1280 px, WCAG 2.2 AA).</li>
+            <li><strong>Сховище:</strong> PostgreSQL 16-alpine виключно у Docker Compose, міграції Flyway V1, ідемпотентний <code>DemoDataSeeder</code>.</li>
+            <li><strong>Контракти і телеметрія:</strong> OpenAPI 3.1 / Swagger UI, RFC 9457 Problem Details, Actuator + MDC <code>requestId</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Чотири логічні шари</h3>
+          <p><code>web / dto</code> → <code>service</code> → <code>domain / policy</code> → <code>repository / security / config</code>. Контролери не містять SQL та не довіряють ID власника з клієнта.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 4 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 5: Оновлена фізична ER-схема -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>4. Фізична модель даних PostgreSQL 16 (9 таблиць, 3НФ)</h2>
+    <span class="slide-tag">03:15 – 04:00</span>
+  </div>
+  <div class="slide-body">
+    <div class="grid-45-55">
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card blue">
+          <h3>Ключові механізми цілісності у V1__init_schema.sql</h3>
+          <ul>
+            <li><strong>9 нормалізованих таблиць</strong> + аналітичне подання <code>v_initiative_summary</code>.</li>
+            <li><strong>Частковий унікальний індекс:</strong> <code>ux_applications_active_volunteer_task</code> гарантує ≤ 1 активної заявки (<code>PENDING</code>/<code>APPROVED</code>) на пару <code>(task_id, volunteer_id)</code>.</li>
+            <li><strong>CHECK-обмеження квот і годин:</strong> <code>approved_count &lt;= max_volunteers</code>, <code>hours_spent ∈ (0; 200]</code>, <code>ends_on &gt;= starts_on</code>.</li>
+            <li><strong>Оптимістичне версіонування:</strong> стовпець <code>version</code> в <code>initiatives</code>, <code>tasks</code>, <code>applications</code>, <code>execution_reports</code>.</li>
+            <li><strong>10 B-Tree індексів:</strong> включно зі складеним <code>idx_tasks_status_urgency_deadline</code> (прискорення у 1,47x на 10 000 рядках).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Читабельність ER-схеми</h3>
+          <p>Схему перекомпоновано з укрупненими підписами ≥ 10–12 пт у масштабі А4 та додано таблицю журналу <code>audit_events</code>.</p>
+        </div>
+      </div>
+      <div class="img-wrap">
+        <img src="../diagrams/09_er_diagram.png" alt="Оновлена фізична ER-діаграма VoluntHub з крупними підписами">
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 5 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 6: Демонстрація основного процесу (живий стенд ч.1) -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>5. Жива демонстрація: каталог і персональний підбір за навичками</h2>
+    <span class="slide-tag">04:00 – 05:15 • LIVE DEMO</span>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="img-wrap" style="height:360px;">
+          <img src="../screenshots/01_catalog_desktop.png" alt="Публічний каталог завдань">
+        </div>
+        <div class="card">
+          <h3>Крок 1: Гість → фільтрація каталогу</h3>
+          <p><code>/tasks</code> — фільтри за містом, форматом, терміновістю і навичками, порожній стан пошуку, приховані контакти.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="img-wrap" style="height:360px;">
+          <img src="../screenshots/03_volunteer_recommendations.png" alt="Кабінет волонтера з поясненнями S(v,t)">
+        </div>
+        <div class="card teal">
+          <h3>Крок 2: Волонтер → рекомендації S(v, t) та заявка</h3>
+          <p><code>/volunteer/dashboard</code> — рейтинг відповідності 0..100 з деталізацією факторів, подання заявки та <strong>збереження після F5</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 6 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 7: Демонстрація погодження, звітів, помилок і прав доступу -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>6. Жива демонстрація: координатор, валідація (400) і права доступу (403)</h2>
+    <span class="slide-tag">05:15 – 06:30 • LIVE DEMO</span>
+  </div>
+  <div class="slide-body">
+    <div class="grid-3" style="flex:1;">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="img-wrap" style="height:330px;">
+          <img src="../screenshots/04_task_apply_validation_error.png" alt="Помилка валідації 400">
+        </div>
+        <div class="card red">
+          <h3>Валідація полів (HTTP 400)</h3>
+          <p>Коротка мотивація (&lt; 15 симв.) або години звіту поза [0,5; 200] відхиляються сервером зі збереженням введеного тексту.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="img-wrap" style="height:330px;">
+          <img src="../screenshots/06_access_denied_403.png" alt="Відмова доступу 403">
+        </div>
+        <div class="card amber">
+          <h3>Контроль доступу (HTTP 403)</h3>
+          <p>Волонтер не має доступу до <code>/coordinator/dashboard</code>, чужих звітів та закритих контактів через API.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="img-wrap" style="height:330px;">
+          <img src="../screenshots/07_coordinator_dashboard.png" alt="Панель координатора">
+        </div>
+        <div class="card teal">
+          <h3>Погодження та верифікація</h3>
+          <p>Координатор погоджує заявку, отримує авторизовані контакти, повертає звіт на доопрацювання або підтверджує (<code>VERIFIED</code>).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 7 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 8: Модульне, інтеграційне тестування і посилений шар звітів -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>7. Автоматизоване тестування та посилення шару звітів (JaCoCo)</h2>
+    <span class="slide-tag">06:30 – 07:15</span>
+  </div>
+  <div class="slide-body">
+    <div class="kpi-row">
+      <div class="kpi"><div class="val">25 / 25</div><div class="lbl">автотестів JUnit 5 + MockMvc (0 збоїв)</div></div>
+      <div class="kpi"><div class="val">82,50 %</div><div class="lbl">покриття рядків коду (84,14 % інструкцій)</div></div>
+      <div class="kpi"><div class="val">88,69 %</div><div class="lbl">покриття сервісного шару (service)</div></div>
+      <div class="kpi"><div class="val">100 %</div><div class="lbl">ExecutionReport (рядки і гілки)</div></div>
+    </div>
+    <div class="grid-60-40" style="flex:1;">
+      <div class="img-wrap">
+        <img src="../screenshots/09_jacoco_coverage.png" alt="Оновлений звіт JaCoCo 82.5% рядків і 84% інструкцій">
+      </div>
+      <div class="card">
+        <h3>Додані перевірки шару звітів (+11 тестів)</h3>
+        <ul>
+          <li><strong><code>ExecutionReportWorkflowUnitTest</code> (8 тестів):</strong> життєвий цикл <code>SUBMITTED → NEEDS_REVISION → SUBMITTED → VERIFIED</code>, заборона редагування після верифікації, автозавершення заповненого завдання, захист від скасування заявки після подання звіту.</li>
+          <li><strong><code>ExecutionReportIntegrationTest</code> (3 комплексні REST + MVC тести з PostgreSQL):</strong> повторна подача без дубліката у БД, права доступу чужого волонтера/координатора (403), межі годин і тексту (400), неіснуючий ID (404), CSRF-форми.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 8 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 9: Роздільне навантажувальне тестування (рекомендації vs Argon2id) -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>8. Роздільне профілювання навантаження: рекомендації проти Argon2id</h2>
+    <span class="slide-tag">07:15 – 08:00</span>
+  </div>
+  <div class="slide-body">
+    <div class="img-wrap" style="height:315px;">
+      <img src="../diagrams/12_load_test_chart.png" alt="Порівняння p95 та RPS за ізольованими профілями до 50 VU">
+    </div>
+    <table style="font-size:13px;">
+      <thead>
+        <tr>
+          <th>Ізольований профіль (50 VU, 0 % помилок)</th>
+          <th class="num">Запитів</th>
+          <th class="num">RPS, зап./с</th>
+          <th class="num">p50, мс</th>
+          <th class="num">p95, мс</th>
+          <th class="num">JVM / ЦП</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:#F0FDFA;"><td><strong>Пошук рекомендацій за сесією (<code>VOLUNTHUB_SID</code>)</strong></td><td class="num">1 200</td><td class="num"><strong>965,85</strong></td><td class="num">46,09</td><td class="num"><strong>82,21</strong></td><td class="num">309,0 МБ / 36,5 %</td></tr>
+        <tr><td>Публічний каталог (<code>GET /api/public/tasks</code>)</td><td class="num">1 200</td><td class="num">713,56</td><td class="num">57,93</td><td class="num">108,88</td><td class="num">288,3 МБ / 40,0 %</td></tr>
+        <tr style="background:#FFFBEB;"><td>Рекомендації зі stateless HTTP Basic Auth (Argon2id щозапиту)</td><td class="num">600</td><td class="num">75,83</td><td class="num">456,59</td><td class="num">937,99</td><td class="num">4 253,5 МБ / 81,0 %</td></tr>
+        <tr style="background:#FEF2F2;"><td><strong>Чиста автентифікація <code>POST /login</code> (Argon2id + сесія)</strong></td><td class="num">600</td><td class="num"><strong>73,13</strong></td><td class="num">578,69</td><td class="num"><strong>1 011,08</strong></td><td class="num">2 185,8 МБ / 83,8 %</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 9 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 10: Декомпозиція 50 VU та інженерний висновок -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>9. Пояснення зростання p95 при 50 VU та ресурси JVM</h2>
+    <span class="slide-tag">08:00 – 08:30</span>
+  </div>
+  <div class="slide-body">
+    <div class="img-wrap" style="height:310px;">
+      <img src="../diagrams/12b_load_decomposition_chart.png" alt="Декомпозиція затримок і ресурсів JVM/CPU при 50 VU">
+    </div>
+    <div class="grid-2" style="height:auto;">
+      <div class="card teal">
+        <h3>Головний кількісний результат</h3>
+        <p>При 50 VU чистий пошук рекомендацій за активною сесією (<strong>p95 = 82,21 мс</strong>, <strong>965,85 зап./с</strong>) у <strong>12,3 раза швидший</strong> за чисту автентифікацію Argon2id (<strong>1 011,08 мс</strong>) та майже в 10 разів нижчий за поріг NFR-PERF-01 (800 мс).</p>
+      </div>
+      <div class="card red">
+        <h3>Причина пікового p95 = 832,56..954,84 мс у змішаному профілі</h3>
+        <p>Навмисно ресурсоємний Argon2id (19 МіБ RAM × 2 проходи за OWASP) на кожному Basic Auth запиті створює ~950 МіБ тимчасових буферів у 50 потоках і насичує ЦП (&gt;81 %), формуючи &gt;91 % затримки. У веббраузері хеш обчислюється лише раз під час входу.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 10 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 11: Тестування обсягом даних та адаптивність -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>10. Масштабованість БД (10 000 записів), адаптивність і WCAG 2.2 AA</h2>
+    <span class="slide-tag">08:30 – 09:00</span>
+  </div>
+  <div class="slide-body">
+    <div class="grid-60-40">
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="img-wrap" style="height:335px;">
+          <img src="../diagrams/13_volume_test_chart.png" alt="Тестування обсягом БД PostgreSQL 100 / 1000 / 10000 записів">
+        </div>
+        <div class="card">
+          <p><strong>PostgreSQL 16 EXPLAIN ANALYZE:</strong> на 10 000 рядках складений B-Tree індекс <code>idx_tasks_status_urgency_deadline</code> усуває Seq Scan і top-N heapsort, скорочуючи медіанний час із <strong>2,155 мс до 1,465 мс (1,47x)</strong>.</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="img-wrap" style="height:335px;">
+          <img src="../screenshots/08_mobile_360px.png" alt="Мобільна версія 360px">
+        </div>
+        <div class="card blue">
+          <p><strong>Адаптивність і доступність:</strong> перевірено на 360 / 768 / 1280 px без горизонтального прокручування; клавіатурна навігація, <code>&lt;label&gt;</code>, контраст WCAG 2.2 AA (17,8:1 та 5,4:1).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 11 / 12</span></div>
+</section>
+
+<!-- СЛАЙД 12: Висновки та обмеження -->
+<section class="slide">
+  <div class="slide-header">
+    <h2>11. Висновки, відомі обмеження та напрями розвитку</h2>
+    <span class="slide-tag">09:00 – 09:30</span>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2" style="flex:1;">
+      <div class="card teal">
+        <h3>Досягнуті інженерні результати</h3>
+        <ul>
+          <li>Реалізовано повний цикл <strong>VoluntHub</strong> (Java 21, Spring Boot 3.4.3, PostgreSQL 16 у Docker, Flyway V1, Thymeleaf, OpenAPI 3.1).</li>
+          <li>Впроваджено пояснюваний алгоритм підбору <code>S(v, t)</code>, атомарний контроль квоти місць і серверну політику видимості контактів.</li>
+          <li><strong>Якість і тести:</strong> 25/25 автотестів, JaCoCo <strong>82,50 %</strong> рядків (<code>service</code> — 88,69 %, <code>ExecutionReport</code> — 100 %).</li>
+          <li><strong>Швидкодія:</strong> роздільно доведено, що чистий пошук рекомендацій при 50 VU має <strong>p95 = 82,21 мс</strong> (965,85 зап./с), а 91 % пікової затримки Basic Auth створює Argon2id.</li>
+          <li><strong>Відтворюваність:</strong> чистий запуск через <code>docker compose up -d postgres</code> + <code>mvn spring-boot:run</code> за <code>README.md</code>.</li>
+        </ul>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card amber">
+          <h3>Відомі обмеження навчальної версії</h3>
+          <ul>
+            <li>Один вузол PostgreSQL без реплікації та зовнішньої черги повідомлень.</li>
+            <li>Безсесійний REST Basic Auth повторно перевіряє Argon2id на кожному запиті (для інтенсивних клієнтів потрібна сесія або токен).</li>
+            <li>Відсутні зовнішні e-mail / Telegram-сповіщення у реальному часі.</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <h3>Напрями подальшого розвитку</h3>
+          <ul>
+            <li>Видача короткоживучих підписаних токенів (JWT / opaque token) для зовнішніх API-інтеграцій.</li>
+            <li>Експорт верифікованих волонтерських годин у PDF-сертифікат.</li>
+            <li>Повнотекстовий морфологічний пошук PostgreSQL (<code>tsvector</code> / GIN).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; font-size:18px; font-weight:700; color:var(--primary); padding-top:4px;">
+      Дякую за увагу! Готовий до запитань та перевірки коду на живому стенді.
+    </div>
+  </div>
+  <div class="slide-footer"><span>VoluntHub • Варіант 16</span><span>Іпатов Б. С., АІ-243 • Слайд 12 / 12</span></div>
+</section>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  let cur = 0;
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+    document.getElementById("counter").textContent = `${cur + 1} / ${slides.length}`;
+    if (!document.body.classList.contains("presentation-mode")) {
+      slides[cur].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  function nextSlide() { cur = Math.min(slides.length - 1, cur + 1); render(); }
+  function prevSlide() { cur = Math.max(0, cur - 1); render(); }
+  function toggleMode() { document.body.classList.toggle("presentation-mode"); render(); }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); nextSlide(); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prevSlide(); }
+    if (e.key.toLowerCase() === "f") { toggleMode(); }
+  });
+</script>
+</body>
+</html>

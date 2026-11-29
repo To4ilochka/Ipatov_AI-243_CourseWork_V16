@@ -1,34 +1,34 @@
 {
   "files_count": 45,
   "methods_count": 264,
-  "total_physical_lines": 4347,
-  "total_non_empty_lines": 3721,
-  "executable_code_lines": 3558,
+  "total_physical_lines": 4356,
+  "total_non_empty_lines": 3729,
+  "executable_code_lines": 3566,
   "comment_lines": 163,
-  "avg_class_loc": 82.51,
+  "avg_class_loc": 82.69,
   "max_class_loc": {
     "class": "WorkflowCoordinationService",
-    "loc": 370
+    "loc": 378
   },
-  "avg_method_loc": 6.06,
+  "avg_method_loc": 6.09,
   "max_method_loc": {
     "method": "DemoDataSeeder.run",
     "loc": 276
   },
   "max_inheritance_depth": 2,
-  "avg_cyclomatic_complexity": 1.44,
+  "avg_cyclomatic_complexity": 1.45,
   "max_cyclomatic_complexity": {
     "method": "WorkflowCoordinationService.approveApplication",
     "cc": 10
   },
-  "comment_ratio_percent": 4.38,
-  "jacoco_line_coverage_percent": 77.16,
-  "jacoco_branch_coverage_percent": 55.12,
+  "comment_ratio_percent": 4.37,
+  "jacoco_line_coverage_percent": 82.5,
+  "jacoco_branch_coverage_percent": 62.43,
   "jacoco": {
-    "line_covered": 1196,
-    "line_missed": 354,
-    "branch_covered": 183,
-    "branch_missed": 149,
+    "line_covered": 1282,
+    "line_missed": 272,
+    "branch_covered": 211,
+    "branch_missed": 127,
     "packages": {
       "ua.op.edu.ipatov.volunteer.dto": {
         "classes": 16,
@@ -39,29 +39,29 @@
       },
       "ua.op.edu.ipatov.volunteer.service": {
         "classes": 4,
-        "line_missed": 80,
-        "line_covered": 420,
-        "branch_missed": 84,
-        "branch_covered": 120
+        "line_missed": 57,
+        "line_covered": 447,
+        "branch_missed": 67,
+        "branch_covered": 143
       },
       "ua.op.edu.ipatov.volunteer.security": {
         "classes": 3,
-        "line_missed": 9,
-        "line_covered": 63,
+        "line_missed": 1,
+        "line_covered": 71,
         "branch_missed": 0,
         "branch_covered": 0
       },
       "ua.op.edu.ipatov.volunteer.web": {
         "classes": 10,
-        "line_missed": 154,
-        "line_covered": 231,
-        "branch_missed": 26,
-        "branch_covered": 16
+        "line_missed": 124,
+        "line_covered": 261,
+        "branch_missed": 24,
+        "branch_covered": 18
       },
       "ua.op.edu.ipatov.volunteer.exception": {
         "classes": 3,
-        "line_missed": 2,
-        "line_covered": 6,
+        "line_missed": 0,
+        "line_covered": 8,
         "branch_missed": 0,
         "branch_covered": 0
       },
@@ -81,10 +81,10 @@
       },
       "ua.op.edu.ipatov.volunteer.domain": {
         "classes": 16,
-        "line_missed": 96,
-        "line_covered": 276,
-        "branch_missed": 17,
-        "branch_covered": 23
+        "line_missed": 77,
+        "line_covered": 295,
+        "branch_missed": 14,
+        "branch_covered": 26
       },
       "ua.op.edu.ipatov.volunteer.repository": {
         "classes": 1,
